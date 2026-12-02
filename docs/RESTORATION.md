@@ -18,8 +18,7 @@ the game. To change them after playing, quit and launch the game again; the
 in-game settings menu does not expose these startup-only controls.
 A launch prepares its own in-memory data image before
 execution; its effective image identity is used for snapshots and diagnostic
-replay. Use snapshots from the same build and feature choices. Online play
-retains the existing unmodified-cartridge policy.
+replay. Use snapshots from the same build and feature choices.
 
 These controls do not enable arbitrary patched cartridges, DX or RB Select.
 
@@ -36,8 +35,8 @@ restoration data retains its original attribution.
 Keep the original author archives outside the source tree. Configure with
 `SMW_COLOR_RESTORATION_ARCHIVE` pointing to the Color Restoration 0.91 ZIP and
 `SMW_INSTRUMENT_RESTORATION_ARCHIVE` pointing to Instrument Restoration 1.0's ZIP.
-The Windows release helper takes the equivalent `-ColorRestorationArchive` and
-`-InstrumentRestorationArchive` arguments.
+The shared build entry accepts `--generation-input color_restoration_archive=<ZIP>`
+and `--generation-input instrument_restoration_archive=<ZIP>`, as shown in the README.
 
 The build verifies the exact supported USA payload sizes and SHA-1 identities,
 then generates immutable runtime data and copies the author notices. Wrong

@@ -1,27 +1,9 @@
-#include <cstdio>
-#include <cstring>
-#include <string>
-#include <vector>
-
-#include "runtime.h"
+#include "game_entry.h"
 #include "smw_extended_view.h"
 #include "smw_restoration.h"
 
-#if defined(GBAGAME_RECOMP_UI)
-#include "game_launcher_boot.h"
-#endif
-
-int main(int argc, char** argv) {
-    for (int i = 1; i < argc; ++i) {
-        if (std::strcmp(argv[i], "--help") == 0 ||
-            std::strcmp(argv[i], "-h") == 0) {
-            std::printf(
-                "SuperMarioWorldRecomp [--bios <path>] [--rom <path>] [game.toml]\n");
-            return 0;
-        }
-    }
-
-    gbarecomp::RunOptions opts;
+namespace {
+void configure(gbarecomp::RunOptions& opts, bool mobile) {
     opts.builtin_game_name = "Super Mario Advance 2: Super Mario World";
     opts.builtin_rom_sha1 = "5101ddf223d1d918928fe1f306b63a42ada14a5e";
     opts.builtin_rom_crc32 = 0x5206880Au;
@@ -44,15 +26,10 @@ int main(int argc, char** argv) {
     opts.launcher_region = "USA";
     opts.launcher_game_config = "game.toml";
     opts.launcher_save_path = "saves/super_mario_world_usa.sav";
+}
 
-#if defined(GBAGAME_RECOMP_UI)
-    std::vector<std::string> args(argv, argv + argc);
-    if (game_launcher_preboot(args, opts)) return 0;
-    std::vector<char*> av;
-    av.reserve(args.size());
-    for (auto& arg : args) av.push_back(arg.data());
-    return gbarecomp::run_game(static_cast<int>(av.size()), av.data(), opts);
-#else
-    return gbarecomp::run_game(argc, argv, opts);
-#endif
+} // namespace
+
+namespace gbarecomp {
+GameEntry game_entry() { return {configure, nullptr}; }
 }
