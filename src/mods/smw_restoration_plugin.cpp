@@ -1,25 +1,26 @@
 #include "mod_runtime.h"
 #include "../smw_restoration.h"
-#include "../smw_restoration_patch.h"
-#include "smw_restoration_payloads.h"
-#include <algorithm>
-#include <cstring>
 
 namespace {
 bool palette_enabled, instruments_enabled;
-void reset() { palette_enabled = instruments_enabled = false; }
+std::string preparation_error;
+void reset() { palette_enabled = instruments_enabled = false; preparation_error.clear(); }
 void palette() { palette_enabled = true; }
 void instruments() { instruments_enabled = true; }
 
-template<std::size_t Size>
-bool load(const std::array<std::uint8_t, Size>& payload, std::size_t rom_size,
-          std::vector<smw::restoration::Record>* plan, const char** error) {
-    // The build verifies the original author payloads before embedding them.
-    // Runtime activation never depends on an external patch or selected path.
-    const std::vector<std::uint8_t> bytes(payload.begin(), payload.end());
-    return smw::restoration::decode_ips(bytes, rom_size, plan, error);
+bool load(const char* package, const char* asset,
+          const gbarecomp::ModAssetMember& member,
+          std::vector<std::vector<std::uint8_t>>* patches, const char** error) {
+    std::vector<std::uint8_t> bytes;
+    if (!gbarecomp::mod_runtime_read_required_asset(package, asset, &bytes,
+            &preparation_error, &member)) {
+        if (error) *error = preparation_error.c_str();
+        return false;
+    }
+    patches->push_back(std::move(bytes));
+    return true;
 }
-}  // namespace
+} // namespace
 
 GBA_MOD_CONSTRUCTOR(smw_register_restoration_plugins) {
     (void)gba_mod_register_reset_callback(reset);
@@ -31,27 +32,21 @@ gbarecomp::ModRomDataResult smw::prepare_restoration_rom_data(
         std::uint8_t* data, std::size_t size, const char** error) {
     using Result = gbarecomp::ModRomDataResult;
     if (!palette_enabled && !instruments_enabled) return Result::Unchanged;
-    if (!data || size != 0x400000) {
-        if (error) *error = "Restoration requires the supported USA cartridge";
-        return Result::Failed;
-    }
-    std::vector<restoration::Record> plan;
-    if (palette_enabled && !load(restoration::builtin::kPalettePatch, size, &plan, error))
-        return Result::Failed;
+    std::vector<std::vector<std::uint8_t>> patches;
+    constexpr gbarecomp::ModAssetMember colors{
+        "smwcr091u.ips", 5975, "984f5bd9c612e567a4b5412927b64ab65b9e2d48"};
+    constexpr gbarecomp::ModAssetMember bongos{
+        "(US)sma2_restored_bongo.ips", 4040, "b83352df126919706e3618ba4976471a32c5fc99"};
+    constexpr gbarecomp::ModAssetMember horn{
+        "(US)sma2_restored_horn.ips", 15, "96480df7633dd760dd47efe08470867fcc209482"};
+    if (palette_enabled && !load("super-mario-world.enhancement.palette-restoration",
+            "color-restoration-archive", colors, &patches, error)) return Result::Failed;
     if (instruments_enabled &&
-        (!load(restoration::builtin::kBongoPatch, size, &plan, error) ||
-         !load(restoration::builtin::kHornPatch, size, &plan, error)))
-        return Result::Failed;
-    std::sort(plan.begin(), plan.end(), [](const auto& a, const auto& b) { return a.offset < b.offset; });
-    for (std::size_t i = 1; i < plan.size(); ++i)
-        if (plan[i - 1].offset + plan[i - 1].bytes.size() > plan[i].offset) {
-            if (error) *error = "Selected restoration assets overlap";
-            return Result::Failed;
-        }
-    // Validate every asset/record before changing the process-local image.
-    // These exact payloads produce byte-identical generated instructions,
-    // literal handling and configured copied code to the original cartridge.
-    for (const auto& record : plan)
-        std::memcpy(data + record.offset, record.bytes.data(), record.bytes.size());
-    return Result::Prepared;
+        (!load("super-mario-world.enhancement.instrument-restoration",
+               "instrument-restoration-archive", bongos, &patches, error) ||
+         !load("super-mario-world.enhancement.instrument-restoration",
+               "instrument-restoration-archive", horn, &patches, error))) return Result::Failed;
+    return gbarecomp::apply_mod_ips(data, size, patches,
+        "5101ddf223d1d918928fe1f306b63a42ada14a5e", nullptr, error)
+        ? Result::Prepared : Result::Failed;
 }

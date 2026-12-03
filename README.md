@@ -51,8 +51,10 @@ It uses additional CPU time and memory. The replaceable filter library and its
 LGPL source are included under `third-party/hqx`.
 
 The Mods page also includes **SNES-style Colors** by Asaki and **Restored Bongos
-and Horn** by Weario. Enable either control before Play; no separate patch file
-is needed. See [restoration details and credits](docs/RESTORATION.md).
+and Horn** by Weario. Enable either control before Play and select its author's
+original ZIP when prompted. The launcher validates and remembers the archive,
+then extracts the required patches automatically. See
+[restoration details and credits](docs/RESTORATION.md).
 
 **Gameplay Diagnostics → Record Gameplay** is also available in Mods. It is
 on by default and saves a bounded rolling recording in `diagnostics/replays`
@@ -99,7 +101,7 @@ entry point validates the original inputs and pins, then generates guest code
 inside the build tree and builds the title:
 
 ```sh
-python gbarecomp/tools/consumer_build.py --project-root . --rom <original.gba> --bios <gba_bios.bin> --build-dir build --profile quick --jobs 2 --generation-input "color_restoration_archive=<Color Restoration 0.91 ZIP>" --generation-input "instrument_restoration_archive=<Instrument Restoration 1.0 ZIP>"
+python gbarecomp/tools/consumer_build.py --project-root . --rom <original.gba> --bios <gba_bios.bin> --build-dir build --profile quick --jobs 2
 ```
 
 Supply the supported original ROM listed in `baserom.md` or the title config.
@@ -110,16 +112,17 @@ To create a distributable from the default branch, use the shared release
 build and packager:
 
 ```sh
-python gbarecomp/tools/consumer_build.py --project-root . --rom <original.gba> --bios <gba_bios.bin> --build-dir build-release --profile release --package --jobs 2 --generation-input "color_restoration_archive=<Color Restoration 0.91 ZIP>" --generation-input "instrument_restoration_archive=<Instrument Restoration 1.0 ZIP>"
+python gbarecomp/tools/consumer_build.py --project-root . --rom <original.gba> --bios <gba_bios.bin> --build-dir build-release --profile release --package --jobs 2
 ```
 
 Packaging checks the release profile and stages the shared runtime, front end,
 licenses and title-owned data described by `release.json`. Original inputs,
 ROM-derived source, saves, caches and local paths stay out of the package.
 
-The original restoration ZIPs stay outside the checkout. Their exact supported
-members are validated by the title-owned derivation recipe; generated payloads
-and author notices go into the build tree. See [restoration details](docs/RESTORATION.md).
+Restoration archives are runtime inputs selected through Mods; they are not
+needed to build and are not included in the release. The shared runtime
+validates the original ZIPs and their exact supported members before applying
+the selected changes in memory. See [restoration details](docs/RESTORATION.md).
 
 ## License
 
