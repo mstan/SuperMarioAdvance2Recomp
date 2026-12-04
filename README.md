@@ -51,9 +51,9 @@ It uses additional CPU time and memory. The replaceable filter library and its
 LGPL source are included under `third-party/hqx`.
 
 The Mods page also includes **SNES-style Colors** by Asaki and **Restored Bongos
-and Horn** by Weario. Enable either control before Play and select its author's
-original ZIP when prompted. The launcher validates and remembers the archive,
-then extracts the required patches automatically. See
+and Horn** by Weario. Both restorations and their original notices are included.
+Enable either control before Play; no patch download or file selection is needed.
+Both remain off by default. See
 [restoration details and credits](docs/RESTORATION.md).
 
 **Gameplay Diagnostics → Record Gameplay** is also available in Mods. It is
@@ -119,10 +119,11 @@ Packaging checks the release profile and stages the shared runtime, front end,
 licenses and title-owned data described by `release.json`. Original inputs,
 ROM-derived source, saves, caches and local paths stay out of the package.
 
-Restoration archives are runtime inputs selected through Mods; they are not
-needed to build and are not included in the release. The shared runtime
-validates the original ZIPs and their exact supported members before applying
-the selected changes in memory. See [restoration details](docs/RESTORATION.md).
+The three unchanged USA restoration IPS files and their original notices are
+tracked under `restoration/` and staged by the shared engine build and packager.
+The game validates each bundled file's exact size and SHA-1 before applying
+the selected changes in memory. No archive or patch input is needed to build.
+See [restoration details](docs/RESTORATION.md).
 
 ## License
 

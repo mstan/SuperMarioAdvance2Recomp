@@ -1,0 +1,3 @@
+# Preserve the authors' original patch and notice bytes.
+restoration/**/*.ips -text
+restoration/**/original-readme.txt -text -whitespace

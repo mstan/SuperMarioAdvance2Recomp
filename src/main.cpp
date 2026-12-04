@@ -28,8 +28,15 @@ void configure(gbarecomp::RunOptions& opts, bool mobile) {
     opts.launcher_save_path = "saves/super_mario_world_usa.sav";
 }
 
+int prepare_arguments(std::vector<std::string>& args, gbarecomp::RunOptions&, bool mobile) {
+    smw::set_restoration_resource_root(mobile || args.empty()
+        ? std::filesystem::current_path()
+        : std::filesystem::absolute(std::filesystem::u8path(args.front())).parent_path());
+    return -1;
+}
+
 } // namespace
 
 namespace gbarecomp {
-GameEntry game_entry() { return {configure, nullptr}; }
+GameEntry game_entry() { return {configure, prepare_arguments}; }
 }

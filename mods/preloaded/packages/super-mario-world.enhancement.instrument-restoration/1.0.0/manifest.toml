@@ -4,7 +4,7 @@ version = "1.0.0"
 name = "Restored Bongos and Horn"
 author = "Weario; integration by mstan"
 description = "Optional restored Yoshi bongos and a lower-pitched horn using Weario's Instrument Restoration data."
-license = "MIT"
+license = "See LICENSE and restoration/README.md"
 resolver = "declarative"
 save_compatibility = "shared"
 
@@ -15,19 +15,10 @@ rom_sha1 = "5101ddf223d1d918928fe1f306b63a42ada14a5e"
 [[feature]]
 id = "instrument-restoration"
 name = "Restored Bongos and Horn"
-description = "Use restored Yoshi bongos and the lower-pitched horn on the next launch. Select the original author ZIP when enabling this mod. Changes these two instruments, without replacing the soundtrack."
+description = "Use restored Yoshi bongos and the lower-pitched horn on the next launch using the included Weario restoration. Changes these two instruments, without replacing the soundtrack."
 group = "Audio"
 default_enabled = false
 
 [[plugin]]
 feature = "instrument-restoration"
 id = "super-mario-world.restore-instruments"
-
-[[asset]]
-feature = "instrument-restoration"
-id = "instrument-restoration-archive"
-name = "Instrument Restoration 1.0 original ZIP"
-sha1 = "a7ead7b78e051d9ae6588d95a4069b1390e6f498"
-size = 6593
-extensions = ["zip"]
-purpose = "The game extracts the supported restoration data automatically. Your original cartridge stays unchanged."

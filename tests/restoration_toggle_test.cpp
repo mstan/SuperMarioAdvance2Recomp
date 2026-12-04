@@ -1,4 +1,5 @@
 #include "mod_runtime.h"
+#include "host_platform.h"
 #include "sha1.h"
 #include "smw_restoration.h"
 #include <cstdio>
@@ -21,14 +22,13 @@ extern "C" int gba_mod_register_reset_callback(GBAModActivationCallback callback
     reset_callback = callback;
     return 1;
 }
-// A fresh installation has no selected restoration archives. Enabled features
-// must request their inputs and reject missing data without changing the image.
+// An incomplete installation must reject missing bundled restoration files
+// without changing the image. Off must not attempt to read those files.
 namespace gbarecomp {
-bool mod_runtime_read_required_asset(const std::string&, const std::string&,
-    std::vector<std::uint8_t>*, std::string* error, const ModAssetMember*) {
+std::vector<unsigned char> read_file(const std::string&, std::string* error) {
     ++asset_requests;
-    if (error) *error = "Missing required input";
-    return false;
+    if (error) *error = "Missing bundled file";
+    return {};
 }
 }
 
@@ -61,5 +61,5 @@ int main() {
         CHECK(image == original);
         CHECK(mode ? error && asset_requests > prior_requests : !error && asset_requests == prior_requests);
     }
-    std::puts("PASS: independent restoration toggles, reset/Off and unchanged image when required inputs are absent");
+    std::puts("PASS: independent restoration toggles, reset/Off and unchanged image when bundled files are absent");
 }

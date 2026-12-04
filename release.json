@@ -9,5 +9,9 @@
       "config": "game.toml"
     }
   },
-  "version": "0.0.9"
+  "version": "0.0.9",
+  "runtime_files": [
+    "restoration",
+    "RELEASE_NOTES.md"
+  ]
 }

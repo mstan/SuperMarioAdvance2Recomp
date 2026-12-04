@@ -1,6 +1,6 @@
-# Super Mario Advance 2 v0.0.8 - Windows x64
+# Super Mario Advance 2 v0.0.9 - Windows x64
 
-SNES-style Colors by Asaki and Restored Bongos and Horn by Weario are independent, self-contained Mods toggles. No separate patch selection is needed. Both enhancements remain off by default; original author credits and notices are included.
+SNES-style Colors by Asaki and Restored Bongos and Horn by Weario are independent, self-contained Mods toggles. The three unchanged USA IPS files and both original readmes are included under `restoration/`. No separate patch download or selection is needed. Both enhancements remain off by default; exact file checks and the shared guarded in-memory application remain in place. See `restoration/README.md` for credits and notices.
 
 Gameplay Diagnostics now exposes Record Gameplay in Mods. Recording starts on by default, remembers On or Off independently of presentation choices, and preserves an existing recording preference.
 

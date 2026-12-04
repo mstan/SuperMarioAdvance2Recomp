@@ -4,7 +4,7 @@ version = "1.0.0"
 name = "SNES-style Colors"
 author = "Asaki; integration by mstan"
 description = "Optional SNES-style colors using Asaki's Color Restoration data."
-license = "MIT"
+license = "See LICENSE and restoration/README.md"
 resolver = "declarative"
 save_compatibility = "shared"
 
@@ -15,19 +15,10 @@ rom_sha1 = "5101ddf223d1d918928fe1f306b63a42ada14a5e"
 [[feature]]
 id = "palette-restoration"
 name = "SNES-style Colors"
-description = "Restore covered game colors on the next launch. Select the original author ZIP when enabling this mod. Your display filter is preserved; the GBA title, game selection and Mario Bros. colors remain unchanged."
+description = "Restore covered game colors on the next launch using the included Asaki restoration. Your display filter is preserved; the GBA title, game selection and Mario Bros. colors remain unchanged."
 group = "Display"
 default_enabled = false
 
 [[plugin]]
 feature = "palette-restoration"
 id = "super-mario-world.restore-palettes"
-
-[[asset]]
-feature = "palette-restoration"
-id = "color-restoration-archive"
-name = "Color Restoration 0.91 original ZIP"
-sha1 = "616432143b615a0d81fac8a72df0080108889602"
-size = 7126
-extensions = ["zip"]
-purpose = "The game extracts the supported restoration data automatically. Your original cartridge stays unchanged."
