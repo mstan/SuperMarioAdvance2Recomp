@@ -1,0 +1,17 @@
+{
+  "name": "Super Mario Advance 2: Super Mario World",
+  "target": "SuperMarioWorldRecomp",
+  "repository": "mstan/SuperMarioAdvance2Recomp",
+  "default_variant": "usa",
+  "variants": {
+    "usa": {
+      "rom_sha1": "5101ddf223d1d918928fe1f306b63a42ada14a5e",
+      "config": "game.toml"
+    }
+  },
+  "version": "0.0.9",
+  "runtime_files": [
+    "restoration",
+    "RELEASE_NOTES.md"
+  ]
+}

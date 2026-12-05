@@ -4,7 +4,7 @@ version = "1.0.0"
 name = "Restored Bongos and Horn"
 author = "Weario; integration by mstan"
 description = "Optional restored Yoshi bongos and a lower-pitched horn using Weario's Instrument Restoration data."
-license = "MIT"
+license = "See LICENSE and restoration/README.md"
 resolver = "declarative"
 save_compatibility = "shared"
 
@@ -15,7 +15,7 @@ rom_sha1 = "5101ddf223d1d918928fe1f306b63a42ada14a5e"
 [[feature]]
 id = "instrument-restoration"
 name = "Restored Bongos and Horn"
-description = "Use restored Yoshi bongos and the lower-pitched horn on the next launch. Included with the game; no patch files are needed. Changes these two instruments, without replacing the soundtrack."
+description = "Use restored Yoshi bongos and the lower-pitched horn on the next launch using the included Weario restoration. Changes these two instruments, without replacing the soundtrack."
 group = "Audio"
 default_enabled = false
 

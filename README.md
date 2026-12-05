@@ -51,8 +51,10 @@ It uses additional CPU time and memory. The replaceable filter library and its
 LGPL source are included under `third-party/hqx`.
 
 The Mods page also includes **SNES-style Colors** by Asaki and **Restored Bongos
-and Horn** by Weario. Enable either control before Play; no separate patch file
-is needed. See [restoration details and credits](docs/RESTORATION.md).
+and Horn** by Weario. Both restorations and their original notices are included.
+Enable either control before Play; no patch download or file selection is needed.
+Both remain off by default. See
+[restoration details and credits](docs/RESTORATION.md).
 
 **Gameplay Diagnostics → Record Gameplay** is also available in Mods. It is
 on by default and saves a bounded rolling recording in `diagnostics/replays`
@@ -86,31 +88,42 @@ changed from the launcher.
 
 ## Building from source
 
-Windows development requires CMake, Ninja, MSYS2 MinGW64, and SDL2:
+Initialize the pinned engine, front end and their nested dependencies:
 
-```powershell
-git clone --recurse-submodules `
-  https://github.com/mstan/SuperMarioAdvance2Recomp.git
+```sh
+git clone --recurse-submodules https://github.com/mstan/SuperMarioAdvance2Recomp.git
 cd SuperMarioAdvance2Recomp
-
-cmake -S gbarecomp -B gbarecomp/build -G Ninja
-cmake --build gbarecomp/build --target gba_recompile
-pwsh tools/regen.ps1
-cmake -S . -B build -G Ninja `
-  -DSMW_COLOR_RESTORATION_ARCHIVE="<Color Restoration 0.91 ZIP>" `
-  -DSMW_INSTRUMENT_RESTORATION_ARCHIVE="<Instrument Restoration 1.0 ZIP>"
-cmake --build build --target SuperMarioWorldRecomp
 ```
 
-Generation requires the supported ROM revision and a retail GBA BIOS. Their
-identities and local development paths are documented in
-[`baserom.md`](baserom.md) and [`game.toml`](game.toml). ROM-derived generated
-code, copyrighted inputs, saves, and build output remain local and are never
-included in releases.
+Use Python 3.11+, CMake, Ninja, a C++20 compiler and SDL2/OpenGL development
+libraries. Windows builds use the MSYS2 MinGW64 toolchain. The engine's shared
+entry point validates the original inputs and pins, then generates guest code
+inside the build tree and builds the title:
 
-Contributors can run `pwsh tools/coverage-attract.ps1` for the automated native
-acceptance route. The Windows release helper also requires the two original
-author archives; see [restoration build instructions](docs/RESTORATION.md).
+```sh
+python gbarecomp/tools/consumer_build.py --project-root . --rom <original.gba> --bios <gba_bios.bin> --build-dir build --profile quick --jobs 2
+```
+
+Supply the supported original ROM listed in `baserom.md` or the title config.
+The original file remains unchanged. The engine selects its native execution
+and rendering paths by default; LLE is a separate named engine build.
+
+To create a distributable from the default branch, use the shared release
+build and packager:
+
+```sh
+python gbarecomp/tools/consumer_build.py --project-root . --rom <original.gba> --bios <gba_bios.bin> --build-dir build-release --profile release --package --jobs 2
+```
+
+Packaging checks the release profile and stages the shared runtime, front end,
+licenses and title-owned data described by `release.json`. Original inputs,
+ROM-derived source, saves, caches and local paths stay out of the package.
+
+The three unchanged USA restoration IPS files and their original notices are
+tracked under `restoration/` and staged by the shared engine build and packager.
+The game validates each bundled file's exact size and SHA-1 before applying
+the selected changes in memory. No archive or patch input is needed to build.
+See [restoration details](docs/RESTORATION.md).
 
 ## License
 

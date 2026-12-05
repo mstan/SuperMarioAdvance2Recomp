@@ -1,25 +1,37 @@
 #include "mod_runtime.h"
+#include "host_platform.h"
 #include "../smw_restoration.h"
-#include "../smw_restoration_patch.h"
-#include "smw_restoration_payloads.h"
-#include <algorithm>
-#include <cstring>
 
 namespace {
 bool palette_enabled, instruments_enabled;
-void reset() { palette_enabled = instruments_enabled = false; }
+std::string preparation_error;
+std::filesystem::path restoration_root = "restoration";
+void reset() { palette_enabled = instruments_enabled = false; preparation_error.clear(); }
 void palette() { palette_enabled = true; }
 void instruments() { instruments_enabled = true; }
 
-template<std::size_t Size>
-bool load(const std::array<std::uint8_t, Size>& payload, std::size_t rom_size,
-          std::vector<smw::restoration::Record>* plan, const char** error) {
-    // The build verifies the original author payloads before embedding them.
-    // Runtime activation never depends on an external patch or selected path.
-    const std::vector<std::uint8_t> bytes(payload.begin(), payload.end());
-    return smw::restoration::decode_ips(bytes, rom_size, plan, error);
+bool load(const char* directory,
+          const gbarecomp::ModAssetMember& member,
+          std::vector<std::vector<std::uint8_t>>* patches, const char** error) {
+    preparation_error.clear();
+    const auto path = (restoration_root / directory / member.name).u8string();
+    auto bytes = gbarecomp::read_file(
+        std::string(path.begin(), path.end()), &preparation_error);
+    if (!preparation_error.empty() || bytes.size() != member.size ||
+        gba::sha1(bytes.data(), bytes.size()).hex() != member.sha1) {
+        preparation_error = "Bundled restoration data is missing or changed: " +
+            std::string(member.name) + ". Reinstall the complete release package.";
+        if (error) *error = preparation_error.c_str();
+        return false;
+    }
+    patches->push_back(std::move(bytes));
+    return true;
 }
-}  // namespace
+} // namespace
+
+void smw::set_restoration_resource_root(const std::filesystem::path& root) {
+    restoration_root = root / "restoration";
+}
 
 GBA_MOD_CONSTRUCTOR(smw_register_restoration_plugins) {
     (void)gba_mod_register_reset_callback(reset);
@@ -31,27 +43,18 @@ gbarecomp::ModRomDataResult smw::prepare_restoration_rom_data(
         std::uint8_t* data, std::size_t size, const char** error) {
     using Result = gbarecomp::ModRomDataResult;
     if (!palette_enabled && !instruments_enabled) return Result::Unchanged;
-    if (!data || size != 0x400000) {
-        if (error) *error = "Restoration requires the supported USA cartridge";
-        return Result::Failed;
-    }
-    std::vector<restoration::Record> plan;
-    if (palette_enabled && !load(restoration::builtin::kPalettePatch, size, &plan, error))
-        return Result::Failed;
+    std::vector<std::vector<std::uint8_t>> patches;
+    constexpr gbarecomp::ModAssetMember colors{
+        "smwcr091u.ips", 5975, "984f5bd9c612e567a4b5412927b64ab65b9e2d48"};
+    constexpr gbarecomp::ModAssetMember bongos{
+        "(US)sma2_restored_bongo.ips", 4040, "b83352df126919706e3618ba4976471a32c5fc99"};
+    constexpr gbarecomp::ModAssetMember horn{
+        "(US)sma2_restored_horn.ips", 15, "96480df7633dd760dd47efe08470867fcc209482"};
+    if (palette_enabled && !load("color", colors, &patches, error)) return Result::Failed;
     if (instruments_enabled &&
-        (!load(restoration::builtin::kBongoPatch, size, &plan, error) ||
-         !load(restoration::builtin::kHornPatch, size, &plan, error)))
-        return Result::Failed;
-    std::sort(plan.begin(), plan.end(), [](const auto& a, const auto& b) { return a.offset < b.offset; });
-    for (std::size_t i = 1; i < plan.size(); ++i)
-        if (plan[i - 1].offset + plan[i - 1].bytes.size() > plan[i].offset) {
-            if (error) *error = "Selected restoration assets overlap";
-            return Result::Failed;
-        }
-    // Validate every asset/record before changing the process-local image.
-    // These exact payloads produce byte-identical generated instructions,
-    // literal handling and configured copied code to the original cartridge.
-    for (const auto& record : plan)
-        std::memcpy(data + record.offset, record.bytes.data(), record.bytes.size());
-    return Result::Prepared;
+        (!load("instruments", bongos, &patches, error) ||
+         !load("instruments", horn, &patches, error))) return Result::Failed;
+    return gbarecomp::apply_mod_ips(data, size, patches,
+        "5101ddf223d1d918928fe1f306b63a42ada14a5e", nullptr, error)
+        ? Result::Prepared : Result::Failed;
 }

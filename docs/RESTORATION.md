@@ -2,45 +2,45 @@
 
 The Mods catalog has two independent controls, both off by default:
 
-- **SNES-style Colors** includes Asaki's USA Color Restoration 0.91 data.
-  It changes the covered game palettes and preserves your selected display
-  filter. It does not provide a complete restoration of the GBA extras.
-- **Restored Bongos and Horn** includes Weario's USA Instrument Restoration 1.0
-  bongo and horn data. It changes those two instruments, not the full soundtrack.
+- **SNES-style Colors** uses Asaki's USA Color Restoration 0.91.
+- **Restored Bongos and Horn** uses Weario's USA Instrument Restoration 1.0.
 
-Supply the matching original USA cartridge, open **Mods**, enable the desired
-control and start the game. No IPS download, file selection or configuration
-edit is needed. The two choices are independent and remembered between starts.
+Select your supported original USA cartridge and BIOS. Enable either
+restoration in **Mods** before Play. The required patch files are included
+and loaded automatically; no patch download, ZIP picker or extracted-data
+selection is needed. Turning both controls off uses the original colors and
+instruments. Restart the game after changing these startup-only selections.
 
-The original cartridge file is read without modification. Native cartridge
-saves remain separate. Choose these mods in the startup launcher, then start
-the game. To change them after playing, quit and launch the game again; the
-in-game settings menu does not expose these startup-only controls.
-A launch prepares its own in-memory data image before
-execution; its effective image identity is used for snapshots and diagnostic
-replay. Use snapshots from the same build and feature choices. Online play
-retains the existing unmodified-cartridge policy.
+The original cartridge remains read-only. The unchanged author patch files
+are separate runtime data under `restoration/`, never compiled into the
+executable. Missing or changed files reject activation before any loaded-image
+change. Both restorations are prepared together, with overlap checks, then
+published through the shared transactional cartridge plan. Saves remain separate.
 
-These controls do not enable arbitrary patched cartridges, DX or RB Select.
+## Included files and exact checks
 
-## Credits
+| File | Size | SHA-1 |
+| --- | --- | --- |
+| `color/smwcr091u.ips` | 5975 | `984f5bd9c612e567a4b5412927b64ab65b9e2d48` |
+| `instruments/(US)sma2_restored_bongo.ips` | 4040 | `b83352df126919706e3618ba4976471a32c5fc99` |
+| `instruments/(US)sma2_restored_horn.ips` | 15 | `96480df7633dd760dd47efe08470867fcc209482` |
 
-Palette data: Asaki's [Color Restoration 0.91](https://www.romhacking.net/hacks/470/).
-Instrument data: Weario's [Instrument Restoration 1.0](https://www.romhacking.net/hacks/4411/).
-The original author readmes are included under `licenses/restoration` in the
-game package. The package's MIT license covers its integration code; third-party
-restoration data retains its original attribution.
+Paths above are relative to `restoration/`. Each file is byte-for-byte the USA
+member of its original author ZIP. Exact names, sizes and SHA-1 hashes remain
+checked before the shared guarded IPS application. Other revisions are not
+substituted. The original archive readmes are included unchanged alongside
+the respective patch files as `original-readme.txt`.
 
-## Building
+## Credits and source builds
 
-Keep the original author archives outside the source tree. Configure with
-`SMW_COLOR_RESTORATION_ARCHIVE` pointing to the Color Restoration 0.91 ZIP and
-`SMW_INSTRUMENT_RESTORATION_ARCHIVE` pointing to Instrument Restoration 1.0's ZIP.
-The Windows release helper takes the equivalent `-ColorRestorationArchive` and
-`-InstrumentRestorationArchive` arguments.
+Color restoration: **Asaki**, [Color Restoration 0.91](https://www.romhacking.net/hacks/470/).
+Instrument restoration: **Weario**, [Instrument Restoration 1.0](https://www.romhacking.net/hacks/4411/).
+See [the packaged credits and original notices](../restoration/README.md).
+The author data retains its own notices; the integration-code license does
+not relicense it.
 
-The build verifies the exact supported USA payload sizes and SHA-1 identities,
-then generates immutable runtime data and copies the author notices. Wrong
-archives fail the build. The original ZIPs, IPS files, generated payload header,
-ROM and BIOS stay outside Git. Players of the resulting package need only their
-own unmodified supported cartridge and BIOS.
+Source builds need only the supported original game and BIOS. The three
+unchanged IPS files and notices are committed, and `release.json` declares
+`restoration/` as runtime data. The shared engine build and packager stage it
+automatically; no external restoration archive or generated payload header
+is a build input.
