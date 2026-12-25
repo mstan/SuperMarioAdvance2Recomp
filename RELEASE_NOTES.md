@@ -1,11 +1,7 @@
-# Super Mario Advance 2 v0.0.9 - Windows x64
+# Super Mario Advance 2 v0.0.10 - Windows x64
 
-SNES-style Colors by Asaki and Restored Bongos and Horn by Weario are independent, self-contained Mods toggles. The three unchanged USA IPS files and both original readmes are included under `restoration/`. No separate patch download or selection is needed. Both enhancements remain off by default; exact file checks and the shared guarded in-memory application remain in place. See `restoration/README.md` for credits and notices.
+Title screens, menus and the world map now fill a wide window. Big Boo slides in from the edge of the window, and the green bubble in Vanilla Ghost House is drawn cleanly.
 
-Gameplay Diagnostics now exposes Record Gameplay in Mods. Recording starts on by default, remembers On or Off independently of presentation choices, and preserves an existing recording preference.
+The game no longer needs a BIOS file, and it starts from folders with accented or non-Latin letters. Saves and settings carry over.
 
-Optional pixel smoothing now offers HQ2x, HQ3x and HQ4x. Existing HQ2x selections remain valid, and a fresh installation keeps the filter off. Adaptive Widescreen starts with Fit to screen; saved display and mod choices remain authoritative. The original frontlit screen model and native saves are preserved.
-
-Wide views keep scenery and sprites aligned when reaching horizontal level edges. The HUD keeps its screen position.
-
-This release retains the established Windows profile and existing controller fixes. Full DX/RB Select, xBRZ and other unqualified compatibility or platform scopes are separate.
+SNES-style Colors by Asaki and Restored Bongos and Horn by Weario are independent Mods toggles, off by default. Their unchanged IPS files and original readmes are under `restoration/`.

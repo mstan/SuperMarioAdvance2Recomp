@@ -4,6 +4,7 @@
 
 namespace {
 void configure(gbarecomp::RunOptions& opts, bool mobile) {
+    opts.bios_free_supported = true;
     opts.builtin_game_name = "Super Mario Advance 2: Super Mario World";
     opts.builtin_rom_sha1 = "5101ddf223d1d918928fe1f306b63a42ada14a5e";
     opts.builtin_rom_crc32 = 0x5206880Au;
