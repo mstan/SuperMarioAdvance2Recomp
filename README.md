@@ -44,11 +44,12 @@ intentionally retain the original view where the game does not prepare enough
 off-screen level or actor data.
 
 For smoother pixel edges, enable **Pixel Smoothing** in the launcher's **Mods**
-page and select HQ2x, HQ3x or HQ4x before Play. Existing HQ2x selections keep
-HQ2x. This
+page and select HQ2x, HQ3x, HQ4x, xBR or ScaleFX before Play. Only one filter
+applies at a time, and existing selections are kept. This
 optional display filter is disabled by default and leaves game behavior unchanged.
-It uses additional CPU time and memory. The replaceable filter library and its
-LGPL source are included under `third-party/hqx`.
+It uses additional CPU time and memory. xBR is by Hyllian and ScaleFX by
+Sp00kyFox; their MIT notices are in `licenses`. The replaceable HQx library and
+its LGPL source are included under `third-party/hqx`.
 
 The Mods page also includes **SNES-style Colors** by Asaki and **Restored Bongos
 and Horn** by Weario. Both restorations and their original notices are included.

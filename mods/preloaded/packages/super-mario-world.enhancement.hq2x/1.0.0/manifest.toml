@@ -2,8 +2,8 @@ format_version = 1
 id = "super-mario-world.enhancement.hq2x"
 version = "1.0.0"
 name = "Pixel Smoothing"
-author = "mstan"
-description = "Optional edge-aware pixel smoothing using the original HQ2x, HQ3x or HQ4x algorithm."
+author = "Maxim Stepin and Cameron Zemek (HQ), Hyllian (xBR), Sp00kyFox (ScaleFX); integration by mstan"
+description = "Optional edge-aware pixel smoothing. HQ2x, HQ3x and HQ4x by Maxim Stepin and Cameron Zemek, xBR by Hyllian, ScaleFX by Sp00kyFox."
 license = "MIT"
 resolver = "declarative"
 save_compatibility = "shared"
@@ -15,7 +15,7 @@ rom_sha1 = "5101ddf223d1d918928fe1f306b63a42ada14a5e"
 [[feature]]
 id = "hq2x"
 name = "Pixel Smoothing"
-description = "Smooth pixel edges before fitting the picture to the window. Larger filters use more CPU time and memory. Turn off for normal pixels."
+description = "Smooth pixel edges before fitting the picture to the window. HQ filters and xBR blend colors; ScaleFX keeps the original colors. Larger filters use more CPU time and memory. Turn off for normal pixels."
 group = "Display"
 default_enabled = false
 
@@ -41,3 +41,11 @@ label = "HQ3x (3x)"
 [[option.choice]]
 value = "hq4x"
 label = "HQ4x (4x)"
+
+[[option.choice]]
+value = "xbr"
+label = "xBR (4x)"
+
+[[option.choice]]
+value = "scalefx"
+label = "ScaleFX (3x)"
